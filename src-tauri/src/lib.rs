@@ -173,6 +173,9 @@ pub fn run() {
                         "zen" => {
                             let _ = window.eval("window.__mdhero_zen?.()");
                         }
+                        "zen_home" => {
+                            let _ = window.eval("window.__mdhero_zen_home?.()");
+                        }
                         "find" => {
                             let _ = window.eval("window.__mdhero_find?.()");
                         }

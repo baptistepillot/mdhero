@@ -5,7 +5,7 @@ test("About credits the HTML support and opens the fork in the system browser", 
   await launch(page);
   await expect(page.getByRole("heading", { name: "MDHero", exact: true })).toBeVisible();
   await page.evaluate(() => {
-    const app = window as Window & { isTauri: boolean; __mdhero_about(): void };
+    const app = window as unknown as { isTauri: boolean; __mdhero_about(): void };
     app.isTauri = true;
     app.__mdhero_about();
   });
@@ -19,6 +19,6 @@ test("About credits the HTML support and opens the fork in the system browser", 
   await expect(fork).toHaveAttribute("href", url);
   await fork.click();
   await expect.poll(() => fake.callsTo(page, "plugin:opener|open_url")).toEqual([
-    expect.objectContaining({ args: expect.objectContaining({ url }) }),
+    expect.objectContaining({ url }),
   ]);
 });

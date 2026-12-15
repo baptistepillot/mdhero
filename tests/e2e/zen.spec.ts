@@ -45,6 +45,22 @@ test("Home hides the description, shortcut hints and zoom controls in Zen mode",
   await expect(footer).toBeVisible();
 });
 
+test("the native Zen Home item returns to Home while Zen stays active", async ({ page }) => {
+  await launch(page, { files: { [A]: NOTES }, openAtLaunch: [A] });
+  await page.evaluate(() => (window as any).__mdhero_zen_home());
+  await expect(activeTab(page)).toHaveText("notes.md");
+
+  await page.keyboard.press("ControlOrMeta+Shift+KeyF");
+  await expect.poll(async () => (await fake.callsTo(page, "set_menu_language")).at(-1)).toMatchObject({ zenMode: true });
+  await page.evaluate(() => (window as any).__mdhero_zen_home());
+  await expect(page.locator(".empty-root")).toBeVisible();
+  await expect(toolbar(page)).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await fake.callsTo(page, "set_menu_language")).at(-1)).toMatchObject({ zenMode: false });
+  await expect(toolbar(page)).toHaveCount(1);
+});
+
 test("the shortcut turns it on, it survives a restart, and Esc turns it off for good", async ({ page }) => {
   await launch(page, { files: { [A]: NOTES }, openAtLaunch: [A] });
   await expect(toolbar(page)).toHaveCount(1);

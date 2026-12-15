@@ -777,6 +777,9 @@
     (window as any).__mdhero_zen = () => {
       setZen(!zenMode);
     };
+    (window as any).__mdhero_zen_home = () => {
+      if (zenMode) tabStore.goHome();
+    };
     (window as any).__mdhero_about = () => {
       aboutVisible = true;
     };

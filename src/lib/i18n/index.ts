@@ -18,6 +18,7 @@
  *   and to the native menu bar (`set_menu_language`).
  */
 import { derived, get, writable } from "svelte/store";
+import { settings } from "../stores/settings";
 import en from "./locales/en.json";
 import de from "./locales/de.json";
 import es from "./locales/es.json";
@@ -153,6 +154,7 @@ export function formatRelativeTime(ts: number, tr: Translate): string {
  * DOM, so the active locale's labels are pushed to it on every change.
  */
 const MENU_KEYS = [
+  "tabbar.home",
   "menu.about",
   "menu.checkUpdates",
   "menu.hide",
@@ -183,20 +185,21 @@ const MENU_KEYS = [
   "menu.maximize",
 ] as const satisfies readonly MessageKey[];
 
-/** The locale last sent to the native menu (null after a failed push, so the
- *  next change retries). Rust builds the menu in English. Set before awaiting,
- *  so a quick fr → en switch still sends "en" while "fr" is in flight. */
-let menuLocale: Locale | null = "en";
+// Rust starts with the English, non-Zen menu. Record both values before the
+// IPC call so quick changes are sent even while a previous update is pending.
+let lastMenu: { locale: Locale; zenMode: boolean } | null = { locale: "en", zenMode: false };
 
-async function syncNativeMenu(l: Locale): Promise<void> {
-  if (l === menuLocale || typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return;
-  menuLocale = l;
+async function syncNativeMenu(l: Locale, zenMode: boolean): Promise<void> {
+  if (lastMenu?.locale === l && lastMenu.zenMode === zenMode) return;
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return;
+  const requestedMenu = { locale: l, zenMode };
+  lastMenu = requestedMenu;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
     const labels = Object.fromEntries(MENU_KEYS.map((key) => [key, format(l, key)]));
-    await invoke("set_menu_language", { labels });
+    await invoke("set_menu_language", { labels, zenMode });
   } catch (err) {
-    menuLocale = null;
+    if (lastMenu === requestedMenu) lastMenu = null;
     console.error("set_menu_language failed:", err);
   }
 }
@@ -207,5 +210,9 @@ locale.subscribe((l) => {
   } catch {
     // No document (tests).
   }
-  void syncNativeMenu(l);
+  void syncNativeMenu(l, get(settings).zenMode);
+});
+
+derived(settings, ($settings) => $settings.zenMode).subscribe((zenMode) => {
+  void syncNativeMenu(get(locale), zenMode);
 });

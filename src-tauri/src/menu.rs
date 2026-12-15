@@ -238,10 +238,31 @@ pub fn create_menu_with_labels<R: Runtime>(
     Ok(menu)
 }
 
-/// Relabels the native menubar for the given locale. Called by the frontend
-/// whenever the user changes the interface language.
+/// Keeps the native menu in sync with the interface language and Zen mode.
 #[tauri::command]
-pub fn set_menu_language(app: tauri::AppHandle, labels: MenuLabels) -> Result<(), String> {
-    let menu = create_menu_with_labels(&app, &labels).map_err(|e| e.to_string())?;
-    app.set_menu(menu).map(|_| ()).map_err(|e| e.to_string())
+pub fn set_menu_language(
+    app: tauri::AppHandle,
+    labels: MenuLabels,
+    zen_mode: bool,
+) -> Result<(), String> {
+    fn sync(app: &tauri::AppHandle, labels: &MenuLabels, zen_mode: bool) -> tauri::Result<()> {
+        let menu = create_menu_with_labels(app, labels)?;
+        if zen_mode && cfg!(any(target_os = "linux", target_os = "windows")) {
+            // Same outline as the Home tab. The system can render the label
+            // even on themes that omit bitmaps from the native menu bar.
+            let home = tauri::menu::IconMenuItem::with_id(
+                app,
+                "zen_home",
+                tr(labels, "tabbar.home", "Home"),
+                true,
+                Some(tauri::include_image!("./icons/zen-home.png")),
+                None::<&str>,
+            )?;
+            menu.prepend(&home)?;
+        }
+        app.set_menu(menu)?;
+        Ok(())
+    }
+
+    sync(&app, &labels, zen_mode).map_err(|e| e.to_string())
 }
