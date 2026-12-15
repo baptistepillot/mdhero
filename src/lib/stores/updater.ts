@@ -14,7 +14,7 @@ import { settings } from "./settings";
  * Keep it this way. Anything added to this request is data about the user, and
  * the README promises there is none.
  */
-const RELEASES_ENDPOINT = "https://api.github.com/repos/vaibhav-kakde-in/mdhero/releases/latest";
+const RELEASES_ENDPOINT = "https://api.github.com/repos/baptistepillot/mdhero/releases/latest";
 
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const LAST_CHECK_KEY = "mdhero_update_check";
@@ -25,6 +25,8 @@ export interface UpdateInfo {
   url: string;
   /** Optional direct download link for the current platform. */
   download?: string;
+  /** This release is available through the browser. */
+  manualDownload?: boolean;
   /** Short release notes (Markdown). */
   notes?: string;
   /** "important" updates may be styled differently in the UI. */
@@ -65,8 +67,9 @@ async function fetchLatestRelease(): Promise<UpdateInfo | null> {
   const data = await res.json();
   const tag: string = data?.tag_name ?? "";
   const url: string = data?.html_url ?? "";
-  if (!tag || !url) return null;
-  return { version: tag.replace(/^v/, ""), url };
+  const version = /^fork-v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
+  if (!version || !url) return null;
+  return { version, url, manualDownload: true };
 }
 
 /**

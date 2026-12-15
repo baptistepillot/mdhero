@@ -85,6 +85,8 @@ jobs:
         run: cargo test
 
   build:
+    # Forks use their own release workflow and do not have upstream signing keys.
+    if: ${{ !github.event.repository.fork || github.event_name == 'pull_request' }}
     strategy:
       fail-fast: false
       matrix:

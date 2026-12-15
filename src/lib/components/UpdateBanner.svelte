@@ -58,7 +58,11 @@
         {#if $updateAvailable.url}
           <button class="banner-btn link" onclick={openReleaseNotes}>{$t('update.releaseNotes')}</button>
         {/if}
-        <button class="banner-btn primary" onclick={installUpdate}>{$t('update.updateNow')}</button>
+        {#if $updateAvailable.manualDownload}
+          <button class="banner-btn primary" onclick={openDownload}>{$t('update.downloadManually')}</button>
+        {:else}
+          <button class="banner-btn primary" onclick={installUpdate}>{$t('update.updateNow')}</button>
+        {/if}
         <button class="banner-btn dismiss" onclick={dismissUpdate} title={$t('update.dismiss')}>{$t('update.later')}</button>
       {/if}
     </div>

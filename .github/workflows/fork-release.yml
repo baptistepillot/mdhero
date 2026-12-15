@@ -1,0 +1,122 @@
+name: Fork release
+
+on:
+  push:
+    tags: ["fork-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing fork release tag
+        required: true
+        type: string
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+concurrency:
+  group: fork-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb
+            assets: src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/deb/*.deb
+          - runner: windows-2022
+            target: x86_64-pc-windows-msvc
+            bundles: msi,nsis
+            assets: |
+              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          - runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            bundles: msi,nsis
+            assets: |
+              src-tauri/target/aarch64-pc-windows-msvc/release/bundle/msi/*.msi
+              src-tauri/target/aarch64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Check tag against app version
+        shell: bash
+        run: test "$RELEASE_TAG" = "fork-v$(node -p 'require("./package.json").version')"
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        if: runner.os == 'Linux'
+        run: pnpm test
+      - name: Build installers
+        run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installers-${{ matrix.target }}
+          path: ${{ matrix.assets }}
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+      - name: Verify and publish installers
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Multi-file artifacts can retain their msi/ and nsis/ subdirectories.
+          shopt -s globstar nullglob
+          deb=(**/*_amd64.deb)
+          msi_x64=(**/*_x64*.msi)
+          msi_arm64=(**/*_arm64*.msi)
+          nsis_x64=(**/*_x64*-setup.exe)
+          nsis_arm64=(**/*_arm64*-setup.exe)
+          for count in "${#deb[@]}" "${#msi_x64[@]}" "${#msi_arm64[@]}" "${#nsis_x64[@]}" "${#nsis_arm64[@]}"; do
+            test "$count" -eq 1
+          done
+          assets=("${deb[0]}" "${msi_x64[0]}" "${msi_arm64[0]}" "${nsis_x64[0]}" "${nsis_arm64[0]}")
+          for asset in "${assets[@]}"; do
+            (cd -- "$(dirname -- "$asset")" && sha256sum -- "$(basename -- "$asset")")
+          done > SHA256SUMS.txt
+          git for-each-ref --format='%(contents)' "refs/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$RELEASE_TAG" "${assets[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --title "MDHero ${RELEASE_TAG#fork-v}"

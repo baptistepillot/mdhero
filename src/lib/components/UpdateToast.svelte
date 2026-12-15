@@ -39,7 +39,7 @@
     <div class="update-actions">
       {#if $updateInstalling}
         <!-- buttons hidden while installing; progress shows in the text -->
-      {:else if $updateError}
+      {:else if $updateError || $updateAvailable.manualDownload}
         <button class="update-btn download" onclick={openRelease}>{$t('update.downloadManually')}</button>
         <button class="update-btn dismiss" onclick={dismissUpdate}>{$t('update.later')}</button>
       {:else}

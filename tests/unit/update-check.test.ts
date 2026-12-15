@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function release(tag: string) {
-  return { ok: true, json: async () => ({ tag_name: tag, html_url: `https://github.com/vaibhav-kakde-in/mdhero/releases/tag/${tag}` }) };
+  return { ok: true, json: async () => ({ tag_name: tag, html_url: `https://github.com/baptistepillot/mdhero/releases/tag/${tag}` }) };
 }
 
 async function load() {
@@ -41,19 +41,19 @@ async function load() {
 
 describe("the update check sends nothing about the user", () => {
   it("makes exactly one request, to GitHub's releases API, with no query string", async () => {
-    fetchMock.mockResolvedValue(release("v0.2.10"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.10"));
     const { checkForUpdates } = await load();
     await checkForUpdates(true);
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const url = new URL(fetchMock.mock.calls[0][0]);
     expect(url.origin).toBe("https://api.github.com");
-    expect(url.pathname).toBe("/repos/vaibhav-kakde-in/mdhero/releases/latest");
+    expect(url.pathname).toBe("/repos/baptistepillot/mdhero/releases/latest");
     expect(url.search).toBe("");
   });
 
   it("never contacts mdhero.app and never includes the version or OS", async () => {
-    fetchMock.mockResolvedValue(release("v0.2.11"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
     const { checkForUpdates } = await load();
     await checkForUpdates(true);
 
@@ -67,14 +67,14 @@ describe("the update check sends nothing about the user", () => {
 
 describe("the notification still works", () => {
   it("announces a newer release", async () => {
-    fetchMock.mockResolvedValue(release("v0.2.11"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
-    expect(get(updateAvailable)).toMatchObject({ version: "0.2.11" });
+    expect(get(updateAvailable)).toMatchObject({ version: "0.2.11", manualDownload: true });
   });
 
   it("stays quiet on the current release", async () => {
-    fetchMock.mockResolvedValue(release("v0.2.10"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.10"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
     expect(get(updateAvailable)).toBeNull();
@@ -105,7 +105,7 @@ describe("the automatic check follows the Settings switch", () => {
   }
 
   it("checks automatically when the switch is on (the default)", async () => {
-    fetchMock.mockResolvedValue(release("v0.2.11"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
     const { checkForUpdates } = await load();
     await checkForUpdates();
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -120,10 +120,10 @@ describe("the automatic check follows the Settings switch", () => {
 
   it("still checks when the user asks, with the switch off", async () => {
     withSetting(false);
-    fetchMock.mockResolvedValue(release("v0.2.11"));
+    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(get(updateAvailable)).toMatchObject({ version: "0.2.11" });
+    expect(get(updateAvailable)).toMatchObject({ version: "0.2.11", manualDownload: true });
   });
 });
