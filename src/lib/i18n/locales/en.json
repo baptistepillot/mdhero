@@ -16,7 +16,9 @@
     "title": "About MDHero",
     "version": "Version {version}",
     "description": "A beautiful, fast Markdown viewer for your desktop.",
-    "htmlCredit": "HTML support in Markdown added by Baptiste Pillot."
+    "forkCredit": "Enhanced version by bp:",
+    "forkHtml": "HTML support in Markdown",
+    "forkZen": "an even more Zen mode"
   },
   "toolbar": {
     "open": "Open",

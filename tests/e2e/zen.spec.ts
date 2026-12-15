@@ -52,6 +52,9 @@ test("the native Zen Home item returns to Home while Zen stays active", async ({
 
   await page.keyboard.press("ControlOrMeta+Shift+KeyF");
   await expect.poll(async () => (await fake.callsTo(page, "set_menu_language")).at(-1)).toMatchObject({ zenMode: true });
+  const menuUpdates = (await fake.callsTo(page, "set_menu_language")).length;
+  await page.evaluate(() => (window as any).__mdhero_refresh_zen_menu());
+  await expect.poll(async () => (await fake.callsTo(page, "set_menu_language")).length).toBe(menuUpdates + 1);
   await page.evaluate(() => (window as any).__mdhero_zen_home());
   await expect(page.locator(".empty-root")).toBeVisible();
   await expect(toolbar(page)).toHaveCount(0);

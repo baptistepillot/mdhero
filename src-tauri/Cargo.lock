@@ -2248,7 +2248,7 @@ dependencies = [
 
 [[package]]
 name = "mdhero"
-version = "0.2.16"
+version = "0.2.17"
 dependencies = [
  "dirs",
  "notify",

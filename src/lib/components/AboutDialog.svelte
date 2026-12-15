@@ -63,7 +63,13 @@
           >
             github.com/vaibhav-kakde-in/mdhero
           </a>
-          <p class="app-description">{$t('about.htmlCredit')}</p>
+          <div class="app-credit">
+            <p>{$t('about.forkCredit')}</p>
+            <ul>
+              <li>{$t('about.forkHtml')}</li>
+              <li>{$t('about.forkZen')}</li>
+            </ul>
+          </div>
           <a
             class="app-link"
             href="https://github.com/baptistepillot/mdhero"
@@ -200,7 +206,26 @@
     line-height: 1.4;
   }
 
-  :global(html.dark) .app-description {
+  .app-credit {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #636366;
+    margin-top: 8px;
+  }
+
+  .app-credit p {
+    margin: 0;
+  }
+
+  .app-credit ul {
+    margin: 4px 0 0;
+    padding-inline-start: 1.2em;
+    list-style: disc;
+    text-align: start;
+  }
+
+  :global(html.dark) .app-description,
+  :global(html.dark) .app-credit {
     color: #aeaeb2;
   }
 

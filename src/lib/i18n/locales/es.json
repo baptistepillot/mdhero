@@ -16,7 +16,9 @@
     "title": "Acerca de MDHero",
     "version": "Versión {version}",
     "description": "Un visor de Markdown elegante y rápido para tu escritorio.",
-    "htmlCredit": "Compatibilidad con HTML en Markdown añadida por Baptiste Pillot."
+    "forkCredit": "Versión ampliada por bp:",
+    "forkHtml": "compatibilidad con HTML en Markdown",
+    "forkZen": "un modo Zen aún más zen"
   },
   "toolbar": {
     "open": "Abrir",

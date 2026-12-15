@@ -58,7 +58,7 @@
   import { updateScrollPercent } from "$lib/stores/recents";
   import { checkForUpdates, updateAvailable, updateDismissed, checkInFlight } from "$lib/stores/updater";
   import { get } from "svelte/store";
-  import { t, translate, hasChosenLocale } from "$lib/i18n";
+  import { t, translate, hasChosenLocale, refreshNativeMenu } from "$lib/i18n";
   import { getCurrentSourceLine, scrollToSourceLine, type ViewMode } from "$lib/utils/scroll-sync";
   import { gutterHtml, gutterWidth, lineCount } from "$lib/utils/line-gutter";
   import { createWheelZoom } from "$lib/utils/wheel-zoom";
@@ -779,6 +779,9 @@
     };
     (window as any).__mdhero_zen_home = () => {
       if (zenMode) tabStore.goHome();
+    };
+    (window as any).__mdhero_refresh_zen_menu = () => {
+      if (zenMode) refreshNativeMenu();
     };
     (window as any).__mdhero_about = () => {
       aboutVisible = true;

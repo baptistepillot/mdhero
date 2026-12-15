@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use tauri::{
     menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
-    AppHandle, Runtime,
+    AppHandle, Manager, Runtime,
 };
 
 /// Localized display labels for the native menu, keyed by the frontend's
@@ -248,17 +248,31 @@ pub fn set_menu_language(
     fn sync(app: &tauri::AppHandle, labels: &MenuLabels, zen_mode: bool) -> tauri::Result<()> {
         let menu = create_menu_with_labels(app, labels)?;
         if zen_mode && cfg!(any(target_os = "linux", target_os = "windows")) {
-            // Same outline as the Home tab. The system can render the label
-            // even on themes that omit bitmaps from the native menu bar.
-            let home = tauri::menu::IconMenuItem::with_id(
-                app,
-                "zen_home",
-                tr(labels, "tabbar.home", "Home"),
-                true,
-                Some(tauri::include_image!("./icons/zen-home.png")),
-                None::<&str>,
-            )?;
-            menu.prepend(&home)?;
+            let dark = matches!(
+                app.get_webview_window("main").and_then(|window| window.theme().ok()),
+                Some(tauri::Theme::Dark)
+            );
+            if cfg!(target_os = "windows") && dark {
+                // Muda's dark Windows menu draws strings and skips bitmaps.
+                // Use a house outline there so the entry stays visible.
+                let home = MenuItem::with_id(app, "zen_home", "⌂", true, None::<&str>)?;
+                menu.prepend(&home)?;
+            } else {
+                let icon = if dark {
+                    tauri::include_image!("./icons/zen-home-dark.png")
+                } else {
+                    tauri::include_image!("./icons/zen-home.png")
+                };
+                let home = tauri::menu::IconMenuItem::with_id(
+                    app,
+                    "zen_home",
+                    "",
+                    true,
+                    Some(icon),
+                    None::<&str>,
+                )?;
+                menu.prepend(&home)?;
+            }
         }
         app.set_menu(menu)?;
         Ok(())

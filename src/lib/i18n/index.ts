@@ -154,7 +154,6 @@ export function formatRelativeTime(ts: number, tr: Translate): string {
  * DOM, so the active locale's labels are pushed to it on every change.
  */
 const MENU_KEYS = [
-  "tabbar.home",
   "menu.about",
   "menu.checkUpdates",
   "menu.hide",
@@ -202,6 +201,11 @@ async function syncNativeMenu(l: Locale, zenMode: boolean): Promise<void> {
     if (lastMenu === requestedMenu) lastMenu = null;
     console.error("set_menu_language failed:", err);
   }
+}
+
+export function refreshNativeMenu(): void {
+  lastMenu = null;
+  void syncNativeMenu(get(locale), get(settings).zenMode);
 }
 
 locale.subscribe((l) => {

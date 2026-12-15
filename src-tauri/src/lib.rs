@@ -148,11 +148,15 @@ pub fn run() {
             // quit_app (AppHandle::exit) is a hard exit that bypasses this, so a
             // confirmed quit can't loop back here.
             if let Some(main_window) = app.get_webview_window("main") {
-                let quit_win = main_window.clone();
+                let window = main_window.clone();
                 main_window.on_window_event(move |event| {
                     if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                         api.prevent_close();
-                        let _ = quit_win.eval("window.__mdhero_quit?.()");
+                        let _ = window.eval("window.__mdhero_quit?.()");
+                    }
+                    #[cfg(any(target_os = "linux", target_os = "windows"))]
+                    if matches!(event, tauri::WindowEvent::ThemeChanged(_)) {
+                        let _ = window.eval("window.__mdhero_refresh_zen_menu?.()");
                     }
                 });
             }
