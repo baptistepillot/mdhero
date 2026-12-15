@@ -15,7 +15,8 @@
   "about": {
     "title": "À propos de MDHero",
     "version": "Version {version}",
-    "description": "Une visionneuse Markdown élégante et rapide pour votre bureau."
+    "description": "Une visionneuse Markdown élégante et rapide pour votre bureau.",
+    "htmlCredit": "Prise en charge du HTML dans Markdown ajoutée par Baptiste Pillot."
   },
   "toolbar": {
     "open": "Ouvrir",

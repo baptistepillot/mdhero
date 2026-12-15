@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import { X } from "@lucide/svelte";
   import { getVersion } from "@tauri-apps/api/app";
+  import { isTauri } from "@tauri-apps/api/core";
+  import { openUrl } from "@tauri-apps/plugin-opener";
   import appIcon from "$lib/assets/mdhero-icon.png";
   import { t } from "$lib/i18n";
 
@@ -25,6 +27,13 @@
       e.stopPropagation();
       visible = false;
     }
+  }
+
+  function openProjectLink(event: MouseEvent & { currentTarget: HTMLAnchorElement }) {
+    if (!isTauri()) return;
+    const url = event.currentTarget.href;
+    event.preventDefault();
+    void openUrl(url).catch(() => window.open(url, "_blank", "noopener,noreferrer"));
   }
 </script>
 
@@ -50,8 +59,19 @@
             href="https://github.com/vaibhav-kakde-in/mdhero"
             target="_blank"
             rel="noopener noreferrer"
+            onclick={openProjectLink}
           >
             github.com/vaibhav-kakde-in/mdhero
+          </a>
+          <p class="app-description">{$t('about.htmlCredit')}</p>
+          <a
+            class="app-link"
+            href="https://github.com/baptistepillot/mdhero"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick={openProjectLink}
+          >
+            github.com/baptistepillot/mdhero
           </a>
         </div>
       </div>

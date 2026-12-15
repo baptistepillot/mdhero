@@ -15,7 +15,8 @@
   "about": {
     "title": "关于 MDHero",
     "version": "版本 {version}",
-    "description": "一款精美、快速的桌面端 Markdown 阅读器。"
+    "description": "一款精美、快速的桌面端 Markdown 阅读器。",
+    "htmlCredit": "Markdown 中的 HTML 支持由 Baptiste Pillot 添加。"
   },
   "toolbar": {
     "open": "打开",

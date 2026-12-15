@@ -15,7 +15,8 @@
   "about": {
     "title": "Über MDHero",
     "version": "Version {version}",
-    "description": "Ein schöner, schneller Markdown-Viewer für Ihren Desktop."
+    "description": "Ein schöner, schneller Markdown-Viewer für Ihren Desktop.",
+    "htmlCredit": "HTML-Unterstützung in Markdown hinzugefügt von Baptiste Pillot."
   },
   "toolbar": {
     "open": "Öffnen",
