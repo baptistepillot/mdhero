@@ -21,6 +21,30 @@ async function restart(page: Page) {
   await expect(page.locator("article.md-content").first()).toContainText("Some text.");
 }
 
+test("Home hides the description, shortcut hints and zoom controls in Zen mode", async ({ page }) => {
+  await launch(page);
+  const home = page.locator(".empty-root");
+  const description = home.locator(".hero-desc");
+  const footer = home.locator(".footer-row");
+  await expect(description).toBeVisible();
+  await expect(footer).toBeVisible();
+
+  await page.keyboard.press("ControlOrMeta+Shift+KeyF");
+  await expect(description).toHaveCount(0);
+  await expect(footer).toHaveCount(0);
+  await expect(home.getByRole("button", { name: "New Document" })).toBeVisible();
+  await expect(home.getByRole("button", { name: "Browse Files" })).toBeVisible();
+
+  await page.reload();
+  await expect(home).toBeVisible();
+  await expect(description).toHaveCount(0);
+  await expect(footer).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(description).toBeVisible();
+  await expect(footer).toBeVisible();
+});
+
 test("the shortcut turns it on, it survives a restart, and Esc turns it off for good", async ({ page }) => {
   await launch(page, { files: { [A]: NOTES }, openAtLaunch: [A] });
   await expect(toolbar(page)).toHaveCount(1);

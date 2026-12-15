@@ -89,7 +89,9 @@
     <img src={brandLogo} alt="MDHero" width="48" height="48" class="hero-logo" />
     <div class="hero-text">
       <h1 class="hero-title">MDHero</h1>
-      <p class="hero-desc">{$t('empty.description')}</p>
+      {#if !$settings.zenMode}
+        <p class="hero-desc">{$t('empty.description')}</p>
+      {/if}
     </div>
   </div>
 
@@ -210,24 +212,25 @@
     </div>
   {/if}
 
-  <!-- Footer -->
-  <div class="footer-row">
-    <div class="footer-hint">
-      <kbd>{MOD}+O</kbd> {$t('empty.footerBrowse')} &middot; <kbd>{MOD}+Shift+V</kbd> {$t('empty.footerPaste')} &middot; <kbd>{MOD}+T</kbd> {$t('empty.footerNewTab')}
-      {#if plansHidden && plans.length > 0}
-        &middot; <button class="footer-link" onclick={showPlans}>{$t('empty.showPlans')}</button>
-      {/if}
+  {#if !$settings.zenMode}
+    <div class="footer-row">
+      <div class="footer-hint">
+        <kbd>{MOD}+O</kbd> {$t('empty.footerBrowse')} &middot; <kbd>{MOD}+Shift+V</kbd> {$t('empty.footerPaste')} &middot; <kbd>{MOD}+T</kbd> {$t('empty.footerNewTab')}
+        {#if plansHidden && plans.length > 0}
+          &middot; <button class="footer-link" onclick={showPlans}>{$t('empty.showPlans')}</button>
+        {/if}
+      </div>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick={() => settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, -1) }))} title={$t('empty.zoomOut')}>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="6" x2="10" y2="6"/></svg>
+        </button>
+        <span class="zoom-label">{$settings.fontSize}px</span>
+        <button class="zoom-btn" onclick={() => settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) }))} title={$t('empty.zoomIn')}>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="2" x2="6" y2="10"/><line x1="2" y1="6" x2="10" y2="6"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="zoom-controls">
-      <button class="zoom-btn" onclick={() => settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, -1) }))} title={$t('empty.zoomOut')}>
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="6" x2="10" y2="6"/></svg>
-      </button>
-      <span class="zoom-label">{$settings.fontSize}px</span>
-      <button class="zoom-btn" onclick={() => settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) }))} title={$t('empty.zoomIn')}>
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="2" x2="6" y2="10"/><line x1="2" y1="6" x2="10" y2="6"/></svg>
-      </button>
-    </div>
-  </div>
+  {/if}
 </div>
 
 <style>
