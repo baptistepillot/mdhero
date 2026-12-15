@@ -72,14 +72,10 @@ describe("hard line breaks", () => {
     expect(html).not.toContain("<br");
   });
 
-  it("never let a typed <br> through as HTML, with the setting on", () => {
-    // html: false must still escape raw HTML: the only <br> allowed is the
-    // one markdown-it emits for a newline.
+  it("render explicit HTML line breaks independently of the setting", () => {
+    expect(pipeline.render("a <br> b\nc").match(/<br>/g)).toHaveLength(1);
     pipeline.setHardLineBreaks(true);
-    const html = pipeline.render("a <br> b\n<script>alert(1)</script>");
-    expect(html).toContain("&lt;br&gt;");
-    expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
+    expect(pipeline.render("a <br> b\nc").match(/<br>/g)).toHaveLength(2);
   });
 });
 

@@ -53,6 +53,18 @@ Markdown is where developers, writers, and AI live today — READMEs, Claude Cod
 - **Zen mode** — distraction-free full-screen reading
 - **Print/Export to PDF** — File › Print or Cmd/Ctrl+P opens the native print dialog (print to paper or to PDF), with clean print styles
 
+#### HTML in Markdown
+
+Use HTML for line breaks, lists, and other formatting in the reader, live preview, and print/PDF output. Keep each Markdown table row on one source line and start it with a pipe when the first cell starts with an HTML tag.
+
+```markdown
+| Schedule | Checklist |
+| --- | --- |
+| Morning<br>Afternoon | <ul><li><strong>Confirm</strong> the venue</li><li>Send the agenda</li></ul> |
+```
+
+Supported markup includes ordered and unordered lists, definition lists, tables with spanning cells, images, links, expandable details, and inline tags such as `<mark>`, `<kbd>`, `<sub>`, and `<sup>`. Use backticks to show a tag as code. MDHero filters scripts, embedded frames, event handlers, and author-provided CSS.
+
 ### Editing (v0.2.0)
 - **Lightweight in-app editor** — `Cmd+E` flips any local file into edit mode
 - **Markdown highlighting** — headings, emphasis, links, lists, quotes and code are colored as you type, in light and dark (Settings › Editor to turn it off)

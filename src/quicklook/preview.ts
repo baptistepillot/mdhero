@@ -3,8 +3,8 @@
  *
  * Builds to a single self-contained `preview.html` that the macOS Quick Look
  * extension loads into a WKWebView. It reuses `renderer/pipeline.ts` verbatim —
- * the same markdown-it configuration, the same `html: false`, the same
- * DOMPurify pass — so the preview is not a second markdown implementation, only
+ * the same markdown-it configuration, HTML filtering, and DOMPurify pass,
+ * so the preview is not a second markdown implementation, only
  * a second host for the existing one.
  *
  * #security: this page renders a document of unknown provenance with NO Tauri
@@ -90,7 +90,7 @@ async function renderDocument(markdown: string, isDark: boolean): Promise<void> 
   if (!article) return;
 
   await initRenderer();
-  // Already sanitized by the pipeline (html: false + DOMPurify).
+  // Already sanitized by the pipeline.
   article.innerHTML = render(markdown);
 
   initMermaid(isDark);

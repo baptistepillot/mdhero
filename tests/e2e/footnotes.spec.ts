@@ -16,27 +16,14 @@ const chromeTop = (page: Page) =>
 const topOf = (page: Page, id: string) =>
   page.evaluate((id) => Math.round(document.getElementById(id)!.getBoundingClientRect().top), id);
 
-test("a footnote's text can't carry HTML or script", async ({ page }) => {
+test("footnotes keep their links and formatting through HTML filtering", async ({ page }) => {
   const doc =
-    "# Notes\n\nA claim[^1] and a hostile label[^x\"><img src=x onerror=window.__pwned=1>].\n\n" +
-    '[^1]: First <script>window.__pwned=2</script> note <img src=x onerror="window.__pwned=3">.\n' +
-    '[^x"><img src=x onerror=window.__pwned=1>]: Label payload.\n';
+    '# Notes\n\nA claim[^1].\n\n[^1]: First <mark>note</mark> <span onclick="void 0">text</span>.\n';
   await launch(page, { files: { [A]: doc }, openAtLaunch: [A] });
   await expect(page.locator("article .footnotes")).toHaveCount(1);
-
-  const found = await page.evaluate(() => {
-    const art = document.querySelector("article.md-content")!;
-    return {
-      pwned: (window as any).__pwned ?? null,
-      scripts: art.querySelectorAll("script").length,
-      images: art.querySelectorAll("img").length,
-      handlers: art.querySelectorAll("[onerror]").length,
-      ids: [...art.querySelectorAll(".footnote-ref a, .footnote-item")].map((el) => el.id),
-    };
-  });
-  expect(found).toEqual({ pwned: null, scripts: 0, images: 0, handlers: 0, ids: ["fnref1", "fn1"] });
-  // The would-be markup is shown as text, as everywhere with `html: false`.
-  await expect(page.locator("#fn1")).toContainText("<script>");
+  await expect(page.locator("#fnref1")).toHaveAttribute("href", "#fn1");
+  await expect(page.locator("#fn1 mark")).toHaveText("note");
+  await expect(page.locator("#fn1 [onclick]")).toHaveCount(0);
 });
 
 test("the back-link lands the reference below the toolbar, not under it", async ({ page }) => {

@@ -7,6 +7,7 @@ import footnote from "markdown-it-footnote";
 import katex from "katex";
 import hljs from "highlight.js/lib/core";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { addDocumentHtml } from "./document-html";
 
 // Register common languages
 import javascript from "highlight.js/lib/languages/javascript";
@@ -150,8 +151,7 @@ let initialized = false;
  * LLM output and notes written one item per line. Off by default, which is
  * standard Markdown: the app turns it on from the user's setting, and the
  * Quick Look extension, which never reads settings, always renders without it.
- * The `<br>` comes from markdown-it's own renderer, so `html: false` still
- * escapes any `<br>` typed in the document.
+ * Explicit `<br>` tags work independently of this setting.
  */
 let hardBreaks = false;
 
@@ -189,12 +189,8 @@ const DIR_AUTO_BLOCKS = new Set([
   "th_open",
 ]);
 
-// A paragraph whose whole content is `<div dir="rtl">` / `<div dir="ltr">` (any
-// other attributes tolerated and ignored) or `</div>`. Raw HTML is disabled in
-// the renderer, so these arrive as ordinary paragraphs of text; we recognise
-// exactly these two shapes and nothing else.
-//
-// Two guards keep this linear in the input, because the renderer runs on the
+// Recognize the legacy standalone direction directives. Two guards keep this
+// linear in the input, because the renderer runs on the
 // UI thread and a document is attacker-controlled: the tag shape is checked
 // with a pattern that has no overlapping quantifiers, and the `dir` value is
 // then read from the attribute text by a second bounded search. A wrapper line
@@ -219,47 +215,41 @@ function wrapperDirection(content: string): "rtl" | "ltr" | null {
  * right-align on their own, like the browser and VSCode, without forcing a
  * whole-document direction. Mixed LTR/RTL docs resolve per block.
  *
- * Authors of RTL documents also write `<div dir="rtl">` … `</div>` around
- * sections, the way GitHub renders them. Raw HTML stays off in this renderer,
- * so those lines would otherwise print as literal text; instead a paragraph
- * that is exactly such a wrapper line is dropped and every block inside gets
- * that explicit direction. That also covers what `auto` gets wrong on its own —
- * a Persian paragraph beginning with a product name or a number. Nothing else
- * about HTML changes. `dir` is a standard global attribute, so DOMPurify keeps
- * it. A `</div>` with no open wrapper stays as text.
+ * Preserve MDHero's standalone `<div dir="rtl">` / `<div dir="ltr">`
+ * directives so Markdown inside them still parses and gets explicit direction.
  */
 function addDirPlugin(mdInstance: MarkdownIt) {
+  mdInstance.block.ruler.before("html_block", "dir_wrapper", (state, line, _end, silent) => {
+    if (state.level !== 0 || state.sCount[line] - state.blkIndent >= 4) return false;
+    const start = state.bMarks[line] + state.tShift[line];
+    const end = state.eMarks[line];
+    if (state.src[start] !== "<" || end - start > DIR_WRAPPER_MAX_LEN) return false;
+    const content = state.src.slice(start, end).trimEnd();
+    const dir = wrapperDirection(content);
+    if (!dir && !DIR_WRAPPER_CLOSE.test(content)) return false;
+    if (!silent) {
+      const token = state.push("dir_wrapper", "", 0);
+      token.content = content;
+      token.meta = dir;
+      state.line = line + 1;
+    }
+    return true;
+  }, { alt: ["paragraph", "reference"] });
+
   mdInstance.core.ruler.push("dir", (state) => {
-    const tokens = state.tokens;
-    const kept: typeof tokens = [];
+    const kept: typeof state.tokens = [];
     const stack: string[] = [];
-    for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
-      // A wrapper is a paragraph of its own. `hidden` paragraphs are the
-      // implicit ones inside tight list items; a `<div>` typed as a bullet is
-      // text, not a wrapper, so bullets never vanish.
-      if (
-        token.type === "paragraph_open" &&
-        !token.hidden &&
-        tokens[i + 1]?.type === "inline" &&
-        tokens[i + 2]?.type === "paragraph_close"
-      ) {
-        const content = tokens[i + 1].content.trim();
-        const open = wrapperDirection(content);
-        if (open) {
-          stack.push(open);
-          i += 2;
+    for (const token of state.tokens) {
+      if (token.type === "dir_wrapper") {
+        if (token.meta) {
+          stack.push(token.meta);
           continue;
         }
-        if (
-          stack.length > 0 &&
-          content.length <= DIR_WRAPPER_MAX_LEN &&
-          DIR_WRAPPER_CLOSE.test(content)
-        ) {
+        if (stack.length > 0) {
           stack.pop();
-          i += 2;
           continue;
         }
+        token.type = "html_block";
       }
       if (DIR_AUTO_BLOCKS.has(token.type)) {
         token.attrSet("dir", stack.length > 0 ? stack[stack.length - 1] : "auto");
@@ -284,7 +274,7 @@ function addFootnotes(mdInstance: MarkdownIt) {
  */
 function buildRenderer(): MarkdownIt {
   const instance = new MarkdownIt({
-    html: false,
+    html: true,
     linkify: true,
     typographer: true,
     breaks: hardBreaks,
@@ -312,6 +302,7 @@ function buildRenderer(): MarkdownIt {
   instance.use(anchor, { permalink: false, slugify: slugifyHeading });
   addSourceLinePlugin(instance);
   addDirPlugin(instance);
+  addDocumentHtml(instance);
   return instance;
 }
 

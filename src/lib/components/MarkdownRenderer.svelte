@@ -479,6 +479,14 @@
     color: #aeaeb2;
   }
 
+  article :global(:is(td, th) > :is(ul, ol):first-child) {
+    margin-block-start: 0;
+  }
+
+  article :global(:is(td, th) > :is(ul, ol):last-child) {
+    margin-block-end: 0;
+  }
+
   /* Blockquotes */
   article :global(blockquote) {
     border-left: 3px solid #0891B2;

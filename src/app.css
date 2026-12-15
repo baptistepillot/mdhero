@@ -22,9 +22,7 @@
    (`--anchor-top`, set in +page.svelte; 0 in zen mode). The split preview
    scrolls in its own pane below the chrome, so it needs no margin. Not in
    MarkdownRenderer's <style>, so Quick Look, which has no chrome, keeps none.
-   Any element with an id, not only headings: footnote references and notes
-   are link targets too (#187). With `html: false` every id in a document
-   comes from the renderer's own plugins. */
+   Footnotes and HTML elements with an id can be link targets too. */
 article.md-content [id] {
   scroll-margin-top: var(--anchor-top, 0px);
 }
@@ -100,6 +98,7 @@ html.dark ::-webkit-scrollbar-thumb {
   }
 
   table { page-break-inside: avoid; }
+  article.md-content details::details-content { content-visibility: visible; }
   h1, h2, h3, h4, h5, h6 { page-break-after: avoid; }
   img { max-width: 100% !important; page-break-inside: avoid; }
 

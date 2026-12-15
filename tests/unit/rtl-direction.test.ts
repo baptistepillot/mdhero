@@ -39,10 +39,8 @@ describe("dir=auto for bidirectional text", () => {
   });
 });
 
-// #95: RTL authors wrap sections in `<div dir="rtl">` … `</div>` the way GitHub
-// renders them. Raw HTML stays off, so the renderer recognises exactly those
-// wrapper lines, drops them, and gives every block inside the explicit
-// direction — which also fixes what dir="auto" gets wrong on its own.
+// #95: MDHero's direction wrapper lines give Markdown blocks inside them an
+// explicit direction, including paragraphs that start with a Latin word.
 describe("<div dir> wrapper lines (#95)", () => {
   it("drops the wrapper lines and stamps the explicit direction inside", () => {
     const html = render('<div dir="rtl">\n\n# سلام\n\nمتن.\n\n</div>\n\nAfter.');
@@ -81,10 +79,9 @@ describe("<div dir> wrapper lines (#95)", () => {
     expect(html).toMatch(/<p[^>]*\bdir="rtl"[^>]*>دوم/);
   });
 
-  it("leaves a stray </div> and any other tag as text", () => {
-    expect(render("</div>")).toContain("&lt;/div&gt;");
-    expect(render('<div class="x">\n\nمتن.\n\n</div>')).toContain("&lt;div");
-    expect(render('<span dir="rtl">\n\nمتن.\n\n</span>')).toContain("&lt;span");
+  it("renders other tags as regular HTML", () => {
+    expect(render('<div title="Example">\n\nمتن.\n\n</div>')).toContain('<div title="Example"');
+    expect(render('<span dir="rtl">متن.</span>')).toContain('<span dir="rtl">متن.</span>');
   });
 
   it("leaves code blocks LTR even inside an rtl wrapper", () => {
@@ -104,16 +101,16 @@ describe("<div dir> wrapper hardening", () => {
     expect(html).not.toMatch(/onmouseover|style=|id="x"|class="y"/);
   });
 
-  it("only ever emits dir=rtl or dir=ltr — a crafted value stays text", () => {
+  it("ignores malformed direction values", () => {
     const html = render('<div dir="rtl\\" onclick=\\"alert(1)">\n\nمتن.\n\n</div>');
-    expect(html).toContain("&lt;div");
-    expect(html).not.toMatch(/<[a-z][^>]*onclick=/); // never on an element, only as escaped text
+    expect(html).toContain("<div");
+    expect(html).not.toMatch(/<[a-z][^>]*onclick=/);
     expect(html.match(/\bdir="([^"]*)"/g)!.every((a) => a === 'dir="auto"')).toBe(true);
   });
 
   it("does not treat a tight list bullet as a wrapper, so bullets never vanish", () => {
     const html = render('- <div dir="rtl">\n- x\n- </div>');
-    expect(html).toContain("&lt;div");
+    expect(html).toContain('<div dir="rtl">');
     expect(html).not.toContain("<li dir=\"rtl\"");
     expect((html.match(/<li/g) ?? []).length).toBe(3);
   });
