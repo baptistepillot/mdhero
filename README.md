@@ -134,6 +134,8 @@ Distraction-free full-screen reading. Just you and the document.
 
 The [fork releases](https://github.com/baptistepillot/mdhero/releases/latest) include Windows `.msi` and `-setup.exe` installers for x64 and ARM64, and a Linux `.deb` for amd64. Use the same Windows installer type as your current installation when upgrading. The Windows installers are unsigned. The fork checks for releases on GitHub and opens the download page for manual updates.
 
+Fork releases and the About dialog use the `-bp` suffix. Installer filenames use the numeric package version.
+
 Upstream packages are available for the following platforms.
 
 **macOS** (Apple Silicon): Download `.dmg` from [Releases →](https://github.com/vaibhav-kakde-in/mdhero/releases/latest)

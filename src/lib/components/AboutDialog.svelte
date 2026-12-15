@@ -12,7 +12,7 @@
 
   onMount(async () => {
     try {
-      appVersion = await getVersion();
+      appVersion = `${await getVersion()}-bp`;
     } catch {
       appVersion = "unknown";
     }

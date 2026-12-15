@@ -2,7 +2,7 @@ name: Fork release
 
 on:
   push:
-    tags: ["fork-v*"]
+    tags: ["v*-bp"]
   workflow_dispatch:
     inputs:
       tag:
@@ -62,7 +62,7 @@ jobs:
           workspaces: src-tauri -> target
       - name: Check tag against app version
         shell: bash
-        run: test "$RELEASE_TAG" = "fork-v$(node -p 'require("./package.json").version')"
+        run: test "$RELEASE_TAG" = "v$(node -p 'require("./package.json").version')-bp"
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -72,7 +72,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run unit tests
         if: runner.os == 'Linux'
-        run: pnpm test
+        run: |
+          pnpm test
+          pnpm check
       - name: Build installers
         run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
       - uses: actions/upload-artifact@v6
@@ -119,4 +121,4 @@ jobs:
           git for-each-ref --format='%(contents)' "refs/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
           gh release create "$RELEASE_TAG" "${assets[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --latest --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --title "MDHero ${RELEASE_TAG#fork-v}"
+            --title "MDHero ${RELEASE_TAG#v}"

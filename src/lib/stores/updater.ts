@@ -67,7 +67,7 @@ async function fetchLatestRelease(): Promise<UpdateInfo | null> {
   const data = await res.json();
   const tag: string = data?.tag_name ?? "";
   const url: string = data?.html_url ?? "";
-  const version = /^fork-v(\d+\.\d+\.\d+)$/.exec(tag)?.[1];
+  const version = /^v(\d+\.\d+\.\d+)-bp$/.exec(tag)?.[1];
   if (!version || !url) return null;
   return { version, url, manualDownload: true };
 }

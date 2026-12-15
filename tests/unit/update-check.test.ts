@@ -41,7 +41,7 @@ async function load() {
 
 describe("the update check sends nothing about the user", () => {
   it("makes exactly one request, to GitHub's releases API, with no query string", async () => {
-    fetchMock.mockResolvedValue(release("fork-v0.2.10"));
+    fetchMock.mockResolvedValue(release("v0.2.10-bp"));
     const { checkForUpdates } = await load();
     await checkForUpdates(true);
 
@@ -53,7 +53,7 @@ describe("the update check sends nothing about the user", () => {
   });
 
   it("never contacts mdhero.app and never includes the version or OS", async () => {
-    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
+    fetchMock.mockResolvedValue(release("v0.2.11-bp"));
     const { checkForUpdates } = await load();
     await checkForUpdates(true);
 
@@ -67,14 +67,14 @@ describe("the update check sends nothing about the user", () => {
 
 describe("the notification still works", () => {
   it("announces a newer release", async () => {
-    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
+    fetchMock.mockResolvedValue(release("v0.2.11-bp"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
     expect(get(updateAvailable)).toMatchObject({ version: "0.2.11", manualDownload: true });
   });
 
   it("stays quiet on the current release", async () => {
-    fetchMock.mockResolvedValue(release("fork-v0.2.10"));
+    fetchMock.mockResolvedValue(release("v0.2.10-bp"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
     expect(get(updateAvailable)).toBeNull();
@@ -105,7 +105,7 @@ describe("the automatic check follows the Settings switch", () => {
   }
 
   it("checks automatically when the switch is on (the default)", async () => {
-    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
+    fetchMock.mockResolvedValue(release("v0.2.11-bp"));
     const { checkForUpdates } = await load();
     await checkForUpdates();
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -120,7 +120,7 @@ describe("the automatic check follows the Settings switch", () => {
 
   it("still checks when the user asks, with the switch off", async () => {
     withSetting(false);
-    fetchMock.mockResolvedValue(release("fork-v0.2.11"));
+    fetchMock.mockResolvedValue(release("v0.2.11-bp"));
     const { checkForUpdates, updateAvailable } = await load();
     await checkForUpdates(true);
     expect(fetchMock).toHaveBeenCalledOnce();

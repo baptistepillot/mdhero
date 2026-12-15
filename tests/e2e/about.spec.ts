@@ -11,6 +11,7 @@ test("About credits the HTML support and opens the fork in the system browser", 
   });
 
   await expect(page.getByRole("heading", { name: "About MDHero" })).toBeVisible();
+  await expect(page.getByText("Version 0.0.0-e2e-bp")).toBeVisible();
   await expect(page.getByText("HTML support in Markdown added by Baptiste Pillot.")).toBeVisible();
   await expect(page.getByRole("link", { name: "github.com/vaibhav-kakde-in/mdhero" })).toBeVisible();
 
