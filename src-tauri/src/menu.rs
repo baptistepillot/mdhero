@@ -322,7 +322,7 @@ fn connect_zen_home_click(window: tauri::WebviewWindow) -> tauri::Result<()> {
             if (0.0..f64::from(item.allocated_width())).contains(&x)
                 && (0.0..f64::from(item.allocated_height())).contains(&y)
             {
-                GtkMenuItemExt::activate(&item);
+                item.emit_activate();
             }
         });
         home.connect_destroy(move |_| click.reset());
