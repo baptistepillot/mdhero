@@ -1711,6 +1711,11 @@
      an unwanted box around the printout. Dropped here rather than in app.css so
      rendered code blocks keep it. */
   @media print {
+    /* A viewport-height minimum can extend past the printable area. */
+    .page-root {
+      min-height: 0;
+    }
+
     .raw-source {
       border: none !important;
     }

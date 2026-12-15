@@ -45,6 +45,7 @@ test("formats HTML inside Markdown tables in the reader and in print", async ({ 
     await expect(article.locator("pre code")).toHaveText("<ul><li>Code sample</li></ul>");
     await expect(article.locator("p").filter({ hasText: "Literal:" })).toHaveText("Literal: <br> and <br>.");
   }
+  await expect(page.locator(".page-root")).toHaveCSS("min-height", "0px");
   await expect(article.locator("details > p")).toBeVisible();
 });
 
