@@ -275,8 +275,56 @@ pub fn set_menu_language(
             }
         }
         app.set_menu(menu)?;
+        #[cfg(target_os = "linux")]
+        if zen_mode {
+            if let Some(window) = app.get_webview_window("main") {
+                connect_zen_home_click(window)?;
+            }
+        }
         Ok(())
     }
 
     sync(&app, &labels, zen_mode).map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "linux")]
+fn connect_zen_home_click(window: tauri::WebviewWindow) -> tauri::Result<()> {
+    use gtk::prelude::*;
+
+    let main_window = window.clone();
+    window.run_on_main_thread(move || {
+        let Ok(container) = main_window.default_vbox() else {
+            return;
+        };
+        let home = container
+            .children()
+            .into_iter()
+            .find_map(|child| child.downcast::<gtk::MenuBar>().ok())
+            .and_then(|bar| bar.children().into_iter().next())
+            .and_then(|item| item.downcast::<gtk::MenuItem>().ok());
+        let Some(home) = home else {
+            return;
+        };
+
+        // GTK consumes the first quick click on the menu bar. Capture it on
+        // this item and emit the normal activation signal on release.
+        let click = gtk::GestureMultiPress::new(&home);
+        click.set_button(1);
+        click.set_propagation_phase(gtk::PropagationPhase::Capture);
+        click.connect_pressed(|gesture, _, _, _| {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        });
+        let item = home.downgrade();
+        click.connect_released(move |_, _, x, y| {
+            let Some(item) = item.upgrade() else {
+                return;
+            };
+            if (0.0..f64::from(item.allocated_width())).contains(&x)
+                && (0.0..f64::from(item.allocated_height())).contains(&y)
+            {
+                GtkMenuItemExt::activate(&item);
+            }
+        });
+        home.connect_destroy(move |_| click.reset());
+    })
 }
